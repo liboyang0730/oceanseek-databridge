@@ -1,0 +1,118 @@
+{
+  "backend": "SQLite fixture",
+  "synthetic_peer_results": false,
+  "compared_rows": 36,
+  "ray": {
+    "engine": "ray",
+    "ray_version": "2.61.0",
+    "read_count": 12,
+    "written_count": 12,
+    "verified_count": 12,
+    "shards": [
+      {
+        "id": 0,
+        "low": 1,
+        "high": 12,
+        "rows": 4
+      },
+      {
+        "id": 1,
+        "low": 13,
+        "high": 24,
+        "rows": 3
+      },
+      {
+        "id": 2,
+        "low": 25,
+        "high": 36,
+        "rows": 2
+      },
+      {
+        "id": 3,
+        "low": 37,
+        "high": 48,
+        "rows": 3
+      }
+    ],
+    "workers_limit": 2,
+    "reader_processes": 1,
+    "mapper_processes": 1,
+    "writer_processes": 2,
+    "write_tasks": 4,
+    "write_retries": 1
+  },
+  "daft": {
+    "engine": "daft",
+    "read_count": 12,
+    "written_count": 12,
+    "write_retries": 0
+  },
+  "spark": {
+    "engine": "spark",
+    "spark_version": "3.5.9",
+    "read_count": 12,
+    "written_count": 12,
+    "verified_count": 12,
+    "workers_limit": 2,
+    "worker_processes": 2,
+    "shards": [
+      {
+        "id": 0,
+        "low": 1,
+        "high": 12,
+        "rows": 4
+      },
+      {
+        "id": 1,
+        "low": 13,
+        "high": 24,
+        "rows": 3
+      },
+      {
+        "id": 2,
+        "low": 25,
+        "high": 36,
+        "rows": 2
+      },
+      {
+        "id": 3,
+        "low": 37,
+        "high": 48,
+        "rows": 3
+      }
+    ],
+    "write_retries": 0,
+    "categories": [
+      {
+        "category": "山地",
+        "assets": 8,
+        "pixels": 7510,
+        "caption_chars": 32,
+        "mean_red": 4.134,
+        "mean_green": 1.0375,
+        "mean_blue": 6.1097
+      },
+      {
+        "category": "湖泊",
+        "assets": 4,
+        "pixels": 2422,
+        "caption_chars": 16,
+        "mean_red": 8.5706,
+        "mean_green": 3.1944,
+        "mean_blue": 6.3376
+      }
+    ],
+    "cross_engine": {
+      "ray": {
+        "match": 12,
+        "missing": 0,
+        "mismatch": 0
+      },
+      "daft": {
+        "match": 12,
+        "missing": 0,
+        "mismatch": 0
+      }
+    }
+  }
+}

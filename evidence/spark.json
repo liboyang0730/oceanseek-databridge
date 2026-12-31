@@ -1,0 +1,86 @@
+{
+  "engine": "spark",
+  "spark_version": "3.5.9",
+  "read_count": 48,
+  "written_count": 48,
+  "verified_count": 48,
+  "workers_limit": 2,
+  "worker_processes": 2,
+  "shards": [
+    {
+      "id": 0,
+      "low": 1,
+      "high": 14,
+      "rows": 12
+    },
+    {
+      "id": 1,
+      "low": 15,
+      "high": 28,
+      "rows": 12
+    },
+    {
+      "id": 2,
+      "low": 29,
+      "high": 42,
+      "rows": 11
+    },
+    {
+      "id": 3,
+      "low": 43,
+      "high": 57,
+      "rows": 13
+    }
+  ],
+  "write_retries": 0,
+  "categories": [
+    {
+      "category": "city",
+      "assets": 12,
+      "pixels": 159872,
+      "caption_chars": 228,
+      "mean_red": 155.0376,
+      "mean_green": 81.6099,
+      "mean_blue": 46.257
+    },
+    {
+      "category": "coast",
+      "assets": 12,
+      "pixels": 148704,
+      "caption_chars": 228,
+      "mean_red": 29.2196,
+      "mean_green": 125.7782,
+      "mean_blue": 172.9869
+    },
+    {
+      "category": "forest",
+      "assets": 12,
+      "pixels": 167552,
+      "caption_chars": 228,
+      "mean_red": 19.0479,
+      "mean_green": 131.031,
+      "mean_blue": 102.7913
+    },
+    {
+      "category": "night",
+      "assets": 12,
+      "pixels": 175104,
+      "caption_chars": 228,
+      "mean_red": 83.1811,
+      "mean_green": 85.6609,
+      "mean_blue": 150.7551
+    }
+  ],
+  "cross_engine": {
+    "ray": {
+      "match": 48,
+      "missing": 0,
+      "mismatch": 0
+    },
+    "daft": {
+      "match": 48,
+      "missing": 0,
+      "mismatch": 0
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "backend": "SQLite fixture",
+  "synthetic_peer_results": true,
+  "engine": "spark",
+  "spark_version": "3.5.9",
+  "read_count": 12,
+  "written_count": 12,
+  "verified_count": 12,
+  "workers_limit": 2,
+  "worker_processes": 2,
+  "shards": [
+    {
+      "id": 0,
+      "low": 1,
+      "high": 12,
+      "rows": 4
+    },
+    {
+      "id": 1,
+      "low": 13,
+      "high": 24,
+      "rows": 3
+    },
+    {
+      "id": 2,
+      "low": 25,
+      "high": 36,
+      "rows": 2
+    },
+    {
+      "id": 3,
+      "low": 37,
+      "high": 48,
+      "rows": 3
+    }
+  ],
+  "write_retries": 0,
+  "categories": [
+    {
+      "category": "山地",
+      "assets": 8,
+      "pixels": 25600,
+      "caption_chars": 32,
+      "mean_red": 24.25,
+      "mean_green": 110.0,
+      "mean_blue": 220.0
+    },
+    {
+      "category": "湖泊",
+      "assets": 4,
+      "pixels": 12800,
+      "caption_chars": 16,
+      "mean_red": 16.5,
+      "mean_green": 110.0,
+      "mean_blue": 220.0
+    }
+  ],
+  "cross_engine": {
+    "ray": {
+      "match": 12,
+      "missing": 0,
+      "mismatch": 0
+    },
+    "daft": {
+      "match": 10,
+      "missing": 1,
+      "mismatch": 1
+    }
+  }
+}
