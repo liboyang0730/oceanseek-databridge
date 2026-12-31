@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OceanSeek DataBridge · 图文数据实验台</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f6fa;color:#102743;margin:0;font:15px/1.5 system-ui,"PingFang SC",sans-serif}header{background:#092543;color:white;padding:20px 5vw;display:flex;align-items:center;justify-content:space-between}header strong{font-size:21px;letter-spacing:-.6px}header b{color:#64dbed}header small{color:#bcdaef}main{max-width:1296px;padding:25px 30px;margin:auto}h1,h2,p{margin:0}h1{font-size:30px;line-height:1.35;letter-spacing:-.8px}h2{font-size:19px;margin-bottom:8px}p,small{color:#516781}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}section,.card{background:white;border:1px solid #dce5ef;border-radius:16px;padding:20px;min-width:0}.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0}button{font:inherit;cursor:pointer;border:1px solid #d9e3ec;background:white;border-radius:8px;padding:7px 14px;color:#244666}button:hover{border-color:#2782c3}button[aria-pressed=true]{background:#075eca;color:white;border-color:#075eca}.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.thumbs button{padding:4px;background:white;line-height:1;overflow:hidden}.thumbs button[aria-pressed=true]{outline:2px solid #1569dc}.thumbs img{width:100%;aspect-ratio:1.56;object-fit:cover;border-radius:5px}figure{display:flex;gap:20px;align-items:center;margin:12px 0 16px}figure img{width:39%;border-radius:9px;max-height:144px;object-fit:contain}table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;border-top:1px solid #e7edf5;padding:10px 6px;font-variant-numeric:tabular-nums}th{font-size:13px;color:#66819b}td:last-child{font-weight:650;color:#007c69}code,pre{font:13px/1.65 ui-monospace,Menlo,monospace}pre{padding:12px 14px;background:#eef4fa;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;color:#153e68;margin-bottom:8px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.card{padding:12px 18px}.card strong{font-size:25px;margin-right:10px}.pill{display:inline-block;background:#e6f8f3;color:#047b63;font-size:12px;padding:4px 10px;border-radius:9px}.split{display:flex;justify-content:space-between;align-items:center;gap:10px}.mono{font-variant-numeric:tabular-nums}.notice{border-left:3px solid #1569dc;padding:8px 12px;background:#eff6ff;font-size:14px}.card span{display:block;color:#486686}#detail{margin-top:15px}#modes{margin:5px 0 12px}#modes button{padding:6px 10px}footer{margin:10px 0;color:#627795;font-size:12px}@media(max-width:850px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}main{padding:18px}header small{display:none}.thumbs{grid-template-columns:repeat(3,1fr)}td,th{padding:7px 2px;font-size:12px}}
+@media(max-width:600px){.split{display:block}h1{font-size:22px;margin-bottom:6px}.pill{white-space:nowrap}section{padding:14px}.bar{gap:6px}button{padding:7px 9px}figure{font-size:12px;gap:10px}figure h2{font-size:15px}figure img{max-width:32%}}
+</style>
+<header><strong>OceanSeek <b>DataBridge</b></strong><small id="ver"></small></header>
+<main>
+<div class="split"><h1>一份图文数据，四种计算引擎</h1><span class="pill">实测快照 · 合成数据</span></div>
+<div class="cards" id="cards"></div>
+<div class="grid">
+<section><h2>01　选择源图</h2><p>从 OceanSeek 读取 PNG、说明文字和 JSON 元数据</p><div class="bar" id="filters"></div><div class="thumbs" id="thumbs"></div><div class="bar" id="pager"></div><small>图中编号沿用数据库主键，部分编号刻意留空。</small></section>
+<section><h2>02　逐条核验</h2><div id="comparison"></div><div id="detail"><div class="bar" id="modes"></div><div id="explain" class="notice"></div></div></section>
+</div><footer>图片为程序生成的测试图案。RGB 均值描述颜色，不能表示图片语义。页面浏览已导出的结果，不连接数据库。</footer>
+</main>
+<script>
+const data=/* DATA */null;
+if(!data)throw Error("请运行 python report.py 并打开 report.html");
+const el=id=>document.getElementById(id);
+const engines={ray:'Ray Data',daft:'Daft',spark:'Spark',flink:'Flink'};
+const labels={coast:'海岸',city:'城市',forest:'山林',night:'夜空'};
+let kind='coast', current=data.assets[0], mode='ray', offset=0;
+function button(box,label,active,click){const b=document.createElement('button');b.textContent=label;b.setAttribute('aria-pressed',String(active));b.onclick=click;box.appendChild(b);return b}
+el('ver').textContent=data.version+'　/　BLOB · JSON · VECTOR(3)';
+for(const [k,v] of Object.entries(engines)){const d=document.createElement('div');d.className='card';d.innerHTML='<span>'+v+'</span><strong>'+Number(data.checks.verified_rows[k])+'</strong><small>条已核验</small>';el('cards').appendChild(d)}
+function show(){
+ const cat=data.assets.filter(a=>a.kind===kind);
+ for(const id of ['filters','thumbs','pager','comparison','modes'])el(id).replaceChildren();
+ for(const [k,label] of Object.entries(labels))button(el('filters'),label,kind===k,()=>{kind=k;offset=0;current=data.assets.find(a=>a.kind===k);show()}).disabled=!data.assets.some(a=>a.kind===k);
+ for(const a of cat.slice(offset,offset+12)){
+  const b=button(el('thumbs'),'',a.id===current.id,()=>{current=a;show()});
+  const img=new Image();img.src='data:image/png;base64,'+a.png;img.alt=a.title;b.appendChild(img);b.append(' #'+a.id)
+ }
+ if(cat.length>12)for(let i=0;i<cat.length;i+=12)button(el('pager'),i/12+1,i===offset,()=>{offset=i;current=cat[i];show()});
+ const f=document.createElement('figure'),img=new Image();img.src='data:image/png;base64,'+current.png;img.alt=current.title;const info=document.createElement('div');const title=document.createElement('h2');title.textContent=current.title;info.append(title,current.width+' × '+current.height+' px　·　'+[...current.title].length+' 个字符');f.append(img,info);el('comparison').append(f);
+ const tab=document.createElement('table');tab.innerHTML='<tr><th>引擎</th><th>RGB 均值（显示值）</th><th>与 Ray 的 L2 距离</th></tr>';
+ for(const [k,label] of Object.entries(engines)){const r=current.engines[k],row=tab.insertRow();for(const val of [label,r.rgb.map(x=>Number(x).toFixed(2)).join(' / '),String(r.delta)])row.insertCell().textContent=val}
+ el('comparison').append(tab);
+ for(const [k,label] of Object.entries({...engines,sql:'相似色检索'}))button(el('modes'),label,mode===k,()=>{mode=k;show()})
+ const runs=data.runs,run=mode==='ray'?runs['ray-data']:runs[mode];
+ const out=el('explain');out.replaceChildren();
+ if(mode==='sql'){
+  out.append("海岸类图片中，哪五张的平均颜色最接近 [10, 136, 217]？");
+  for(const [id,text,d] of data.checks.nearest_coast){const b=button(out,'#'+id+' · '+d,id===current.id,()=>{kind='coast';current=data.assets.find(a=>a.id===id);offset=12*Math.floor(data.assets.filter(a=>a.kind===kind).indexOf(current)/12);show()});b.style.cssText="font-size:12px;margin:4px 4px 0 0;padding:3px 6px"}
+ } else if (mode==='flink'?!runs['flink-replay']:!run)out.textContent="未提供该引擎的运行记录。";
+ else if(mode==='ray')out.textContent='按主键分成 '+run.shards.length+' 片，每片分别读取 '+run.shards.map(x=>x.rows).join('、')+' 条。'+run.mapper_processes+' 个加工进程解码 PNG，生成缩略图和颜色向量。';
+ else if(mode==='daft')out.textContent='用 DataFrame 选列、解码、转为张量。此次全表读取 '+run.read_count+' 条，写回 '+run.written_count+' 条。另一次只保留海岸类别，写回 '+(runs['daft-coast']?.written_count??'未记录')+' 条。';
+ else if(mode==='spark')out.textContent='Spark 按分类聚合，用库内距离函数逐条核验。匹配 Ray '+run.cross_engine.ray.match+' 条，匹配 Daft '+run.cross_engine.daft.match+' 条。';
+ else out.textContent='有界增量作业依次限量写入、补齐、再次运行、全量重放。各轮写入 '+['partial','complete','incremental','replay'].map(k=>runs['flink-'+k]?.written_count??'未记录').join(' → ')+' 条。';
+}
+show()
+</script></html>
