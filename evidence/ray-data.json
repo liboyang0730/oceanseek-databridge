@@ -1,0 +1,39 @@
+{
+  "engine": "ray",
+  "ray_version": "2.61.0",
+  "read_count": 48,
+  "written_count": 48,
+  "verified_count": 48,
+  "shards": [
+    {
+      "id": 0,
+      "low": 1,
+      "high": 14,
+      "rows": 12
+    },
+    {
+      "id": 1,
+      "low": 15,
+      "high": 28,
+      "rows": 12
+    },
+    {
+      "id": 2,
+      "low": 29,
+      "high": 42,
+      "rows": 11
+    },
+    {
+      "id": 3,
+      "low": 43,
+      "high": 57,
+      "rows": 13
+    }
+  ],
+  "workers_limit": 2,
+  "reader_processes": 1,
+  "mapper_processes": 2,
+  "writer_processes": 2,
+  "write_tasks": 2,
+  "write_retries": 0
+}

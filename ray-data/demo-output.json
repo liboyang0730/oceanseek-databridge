@@ -1,0 +1,41 @@
+{
+    "backend": "SQLite fixture",
+    "simulated_commit_ack_loss": true,
+    "engine": "ray",
+    "ray_version": "2.61.0",
+    "read_count": 12,
+    "written_count": 12,
+    "verified_count": 12,
+    "shards": [
+        {
+            "id": 0,
+            "low": 1,
+            "high": 12,
+            "rows": 4
+        },
+        {
+            "id": 1,
+            "low": 13,
+            "high": 24,
+            "rows": 3
+        },
+        {
+            "id": 2,
+            "low": 25,
+            "high": 36,
+            "rows": 2
+        },
+        {
+            "id": 3,
+            "low": 37,
+            "high": 48,
+            "rows": 3
+        }
+    ],
+    "workers_limit": 2,
+    "reader_processes": 1,
+    "mapper_processes": 1,
+    "writer_processes": 2,
+    "write_tasks": 4,
+    "write_retries": 1
+}
