@@ -1,27 +1,45 @@
-# OceanSeek DataBridge｜多模态数据桥
+# OceanSeek DataBridge｜一份图文数据，四种计算引擎
 
-**一份图文数据，四种计算引擎。** 如果把同一张图片交给 Ray Data、Daft、Spark 和 Flink，四份结果能逐条对上吗？这里有一套可复现的演示，覆盖数据库读取、图像处理、结果写回和相似色检索。
+**OceanSeek 已经能接入哪些计算引擎？** 如果团队用 Ray Data 批量加工图片，用 Daft 挑出特定类别，用 Spark 做离线统计，再让 Flink 补齐遗漏的任务，这些作业能不能从同一张表开始，处理完还用同一条 SQL 查结果？
 
-[三分钟演示](https://raw.githubusercontent.com/liboyang0730/oceanseek-databridge/main/walkthrough.mp4) · [一页说明](SUBMISSION.md) · [下载离线报告](https://raw.githubusercontent.com/liboyang0730/oceanseek-databridge/main/report.html) · [运行记录](evidence/)
+在 OceanSeek 4.6.3.0 上，四个示例各自读完了同一批 48 张图片。我们用原图重算特征，逐条核对了写回的 [192 条结果](evidence/verification.json)。你可以从任意一种引擎开始。
 
-![同一张海岸图片的尺寸、中文说明和四个引擎的向量对照](preview.png)
+[三分钟演示](https://raw.githubusercontent.com/liboyang0730/oceanseek-databridge/main/walkthrough.mp4) · [下载交互报告](https://raw.githubusercontent.com/liboyang0730/oceanseek-databridge/main/report.html) · [从空库复现](#从空库复现) · [一页说明](SUBMISSION.md)
 
-下载项目后直接在浏览器打开 `report.html`，不需要数据库账号。选择海岸、城市、山林或夜空，再点开一张源图。表格最后一列是 OceanSeek 对各引擎结果和 Ray 结果计算的 L2 距离。点击「相似色检索」中的编号可以回到对应图片。页面展示实测快照，浏览时不发网络请求。
+## OceanSeek 已经提供哪些接入能力
 
-## 数据怎么走
+[OceanSeek](https://github.com/oceanbase/oceanseek) 是 OceanBase AI 数据库的开源发行版。在 [OceanLake 的计算架构](https://www.oceanbase.com/product/oceanlake)中，同一批数据可以交给不同引擎加工。比如用 Spark 做批量转换，或让 Daft 在 Ray 上运行图文处理任务。OceanSeek 既能提供原始数据，也能接收计算结果，供应用继续用 SQL 查询。
 
-1. [fixture.py](fixture.py) 生成 48 张 RGB PNG，主键从 1 到 57，刻意留有空号。OceanSeek 的 [demo_assets](schema.sql) 把原图、中文标题、类别和 JSON 元数据保存在同一行。
-2. 四个示例使用各自的读写接口和执行引擎。它们把宽高、标题长度和 RGB 均值写入 `demo_results`，以 `(engine, asset_id)` 为主键。重复处理会更新同一条结果。原图和标题留在源表。
-3. 核验脚本从原图独立计算参考值，按主键检查结果，最后执行带类别、JSON 来源和向量距离的查询。
-
-| 示例 | 主要接口 | OceanSeek 4.6.3.0 实测 |
+| 你想做什么 | OceanSeek 已有能力 | 接入资料 |
 |---|---|---|
-| [Ray Data 2.61.0](ray-data/) | Datasource、map_batches、Datasink | 4 个范围读取 12、12、11、13 条，写回并回读 48 条 |
-| [Daft 0.7.26](daft/) | DataSource、DataFrame、DataSink | 全量写入 48 条，另一次读取 48 条、按海岸类别过滤后写入 12 条 |
-| [Spark 3.5.9](spark/) | mapPartitions、Spark SQL | 4 组分类聚合，分别与 Ray 和 Daft 的 48 个主键对照，全部匹配 |
-| [Flink 1.20.3](flink/) | DataStream、JDBC 分页、自定义 Sink | 限量、补齐、再运行、重放分别写入 10、38、0、48 条 |
+| 让 Ray、Daft 或 Spark 处理库里的数据 | 支持 Arrow Flight SQL 列式传输，官方概览列出了 Spark、Daft、Ray 原生集成 | [OceanSeek 4.6.3 引擎集成](https://docs.oceanbase.com/oceanseek/V4.6.3-about-oceanseek) |
+| 让 Spark、Daft 发现业务表 | 可以把内部 Catalog 的库表元数据同步到 Hive Metastore，供计算引擎发现和查询。同步的是表定义等元数据 | [Catalog 数据自动同步](https://www.oceanbase.com/docs/common-oceanseek-1000000007251185) |
+| 从 Flink 写入宽表 | Flink 的 OBKV-HBase 连接器通过 Java 客户端把数据写入 OceanSeek | [Flink 连接器接入](https://docs.oceanbase.com/oceanseek/V4.6.3-ob-flink) |
+| 在现有 Python 或 Java 作业中直接读写 SQL 表 | 通过 MySQL 兼容协议连接，读取图片、文字和 JSON，写回可用 SQL 计算距离的向量 | [本例表结构](schema.sql) · [查询与校验](fixture.py) |
 
-这里使用自定义示例代码和 OceanSeek 的 MySQL 兼容连接。四种引擎均在单机运行，数据库独立部署。数据为程序生成的测试图案。RGB 向量只描述平均颜色，无法表达图片语义。结果不代表集群性能，也不代表官方连接器支持范围。
+**本仓库选择最后一条路径。** 四个示例都可以连接同一个 OceanSeek 业务库。Python 作业用 PyMySQL，Java 作业用 MySQL JDBC。读写适配代码随示例提供。这里实测的是这条 SQL 链路，Arrow Flight SQL、Hive Metastore 同步和 OBKV-HBase 连接器各有独立的部署要求。
+
+## 选一个引擎看它怎样读、算、写
+
+| 任务和代码入口 | 引擎如何处理 | 实库结果 |
+|---|---|---|
+| [Ray Data 2.61.0 · 批量提取特征](ray-data/) | 自定义 Datasource 按主键范围读取，`map_batches` 处理 Arrow 批次，再由 Datasink 写回 | [4 个分片分别读取 12、12、11、13 张](evidence/ray-data.json)，主键有空号，仍读全 48 张 |
+| [Daft 0.7.26 · 只解码选中的图片](daft/) | DataFrame 先按类别筛选，再解码图片、读取 JSON 字段并对张量求均值，最后调用 `write_sink` | [全量写回 48 条](evidence/daft.json)。另一次读取 48 条后，[只处理并写回 12 张海岸图](evidence/daft-coast.json) |
+| [Spark 3.5.9 · 批量统计与对账](spark/) | 在 `mapPartitions` 中分批读写，用 Spark SQL 按类别汇总，回库逐个主键比对向量 | [4 组分类统计](evidence/spark.json)，与 Ray、Daft 各核对 48 条，全部匹配 |
+| [Flink 1.20.3 · 补齐漏算的图片](flink/) | 有界 DataStream 按主键分页，自定义 Sink 按联合主键更新，下一轮只读缺失项 | [先写 10 条](evidence/flink-partial.json)，[补 38 条](evidence/flink-complete.json)，[再跑 0 条](evidence/flink-incremental.json)，[重放 48 条](evidence/flink-replay.json)后仍是 48 条 |
+
+这四个作业分别在单机执行，OceanSeek 独立部署。Ray 使用的 Arrow 批次是引擎内的数据格式。Daft 在本例中独立运行。Flink 演示有界补算，持续变更捕获和跨作业事务不在本次验证范围内。
+
+## 跟着一张图片走一遍
+
+![海岸图片的尺寸、中文说明和四个引擎的颜色向量对照](preview.png)
+
+1. **从库里取图。** [源表](schema.sql) 的一行同时保存编号、类别、中文说明、PNG 原图（`MEDIUMBLOB`）和 JSON 元数据。[生成脚本](fixture.py) 故意在 1 到 57 之间留出空号，方便检查分片是否漏读。
+2. **保留每个引擎的结果。** 四个引擎都计算宽高、说明字符数和平均 RGB。结果表用 `(engine, asset_id)` 作主键，颜色存为 `VECTOR(3)`。重跑 Daft 会更新自己的结果，Ray 的对应行仍可用于核对。
+3. **用 SQL 检查差异。** 在[离线报告](https://raw.githubusercontent.com/liboyang0730/oceanseek-databridge/main/report.html)中打开 25 号图，查看四行结果与 Ray 的距离。连库时可执行 [compare-engines.sql](compare-engines.sql)，检查缺行、尺寸不一致或向量偏差。实测返回 0 行。仅在查询里隐藏 25 号图的 Daft 结果，查询就会报出该图只剩 3 个引擎。
+4. **把结果交给应用。** 下方的 SQL 限定海岸类别和 JSON 来源，再按颜色向量的 L2 距离排序。在这批合成图中，最接近目标蓝色的是 1 号图。RGB 均值只反映颜色，相似度不代表画面内容相同。
+
+离线报告使用实测快照，下载后直接用浏览器打开即可。页面不会连接数据库。
 
 ## 从空库复现
 
